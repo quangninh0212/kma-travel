@@ -176,7 +176,7 @@ module.exports.paymentZaloPay = async (req, res) => {
     const transID = Math.floor(Math.random() * 1000000);
     const order = {
       app_id: config.app_id,
-      app_trans_id: `${moment().format('YYMMDD')}_${transID}`, // translation missing: vi.docs.shared.sample_code.comments.app_trans_id
+      app_trans_id: `${moment().utcOffset(7).format('YYMMDD')}_${transID}`, // translation missing: vi.docs.shared.sample_code.comments.app_trans_id
       app_user: `${orderDetail.phone}-${orderDetail.id}`,
       app_time: Date.now(), // miliseconds
       item: JSON.stringify(items),
@@ -264,12 +264,12 @@ module.exports.paymentVNPay = async (req, res) => {
     }
 
     let date = new Date();
-    let createDate = moment(date).format('YYYYMMDDHHmmss');
+    let createDate = moment(date).utcOffset(7).format('YYYYMMDDHHmmss');
     
-    let ipAddr = req.headers['x-forwarded-for'] ||
+    let ipAddr = (req.headers['x-forwarded-for'] || '').toString().split(',')[0].trim() ||
         req.connection.remoteAddress ||
         req.socket.remoteAddress ||
-        req.connection.socket.remoteAddress;
+        '127.0.0.1';
     
     let tmnCode = process.env.VNPAY_CODE;
     let secretKey = process.env.VNPAY_SECRET;
@@ -304,7 +304,7 @@ module.exports.paymentVNPay = async (req, res) => {
     let signData = querystring.stringify(vnp_Params, { encode: false });
     let crypto = require("crypto");     
     let hmac = crypto.createHmac("sha512", secretKey);
-    let signed = hmac.update(new Buffer(signData, 'utf-8')).digest("hex"); 
+    let signed = hmac.update(Buffer.from(signData, 'utf-8')).digest("hex"); 
     vnp_Params['vnp_SecureHash'] = signed;
     vnpUrl += '?' + querystring.stringify(vnp_Params, { encode: false });
 
@@ -330,7 +330,7 @@ module.exports.paymentVNPayResult = async (req, res) => {
   let signData = querystring.stringify(vnp_Params, { encode: false });
   let crypto = require("crypto");     
   let hmac = crypto.createHmac("sha512", secretKey);
-  let signed = hmac.update(new Buffer(signData, 'utf-8')).digest("hex");
+  let signed = hmac.update(Buffer.from(signData, 'utf-8')).digest("hex");
   
   if(secureHash === signed){
     if(vnp_Params["vnp_ResponseCode"] == "00" && vnp_Params["vnp_TransactionStatus"] == "00") {
@@ -350,9 +350,9 @@ module.exports.paymentVNPayResult = async (req, res) => {
 
       res.redirect(`${process.env.DOMAIN_WEBSITE}/order/success?orderId=${orderId}&phone=${orderDetail.phone}`);
     } else {
-      res.render('success', {code: '97'})
+      res.redirect("/");
     }
   } else{
-    res.render('success', {code: '97'})
+    res.redirect("/");
   }
 }

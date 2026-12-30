@@ -6,8 +6,8 @@ module.exports.sendMail = (email, subject, content) => {
 
   const transporter = nodemailer.createTransport({
     host: 'smtp.gmail.com',
-    port: 587,
-    secure: secure, // false: http, true: https
+    port: secure ? 465 : 587,
+    secure: secure, // false: STARTTLS (587), true: SSL/TLS (465)
     auth: {
       user: process.env.EMAIL_USERNAME,
       pass: process.env.EMAIL_PASSWORD,

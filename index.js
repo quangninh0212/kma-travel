@@ -9,8 +9,10 @@ const cookieParser = require('cookie-parser');
 const flash = require('express-flash');
 const session = require('express-session');
 
-const app = express()
-const port = 3000
+const app = express();
+const port = process.env.PORT || 3000;
+
+app.set('trust proxy', 1);
 
 // Kết nối Database
 database.connect();
@@ -32,10 +34,15 @@ global.pathAdmin = variableConfig.pathAdmin;
 app.use(express.json());
 
 // Sử dụng cookie-parser
-app.use(cookieParser("SFGWHSDSGSDSD"));
+app.use(cookieParser(process.env.SESSION_SECRET || process.env.JWT_SECRET || "SFGWHSDSGSDSD"));
 
 // Nhúng Flash
-app.use(session({ cookie: { maxAge: 60000 }}));
+app.use(session({
+  secret: process.env.SESSION_SECRET || process.env.JWT_SECRET || "SFGWHSDSGSDSD",
+  resave: false,
+  saveUninitialized: false,
+  cookie: { maxAge: 60000 }
+}));
 app.use(flash());
 
 // Thiết lập đường dẫn
