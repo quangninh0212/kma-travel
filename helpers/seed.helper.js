@@ -73,9 +73,9 @@ async function runSeed({ reset = false } = {}) {
     }
   ]);
 
-  // 3. Tài khoản quản trị
+  // 3. Tài khoản quản trị (mật khẩu thỏa mãn validate >= 8 ký tự, hoa, thường, số, ký tự đặc biệt)
   const salt = await bcrypt.genSalt(10);
-  const hashedPassword = await bcrypt.hash("123456", salt);
+  const hashedPassword = await bcrypt.hash("Admin@123", salt);
 
   const [adminAccount] = await AccountAdmin.create([
     {
@@ -616,7 +616,7 @@ async function runSeed({ reset = false } = {}) {
   ]);
 
   console.log(
-    `[Seed project-1] Đã nạp: ${cities.length} tỉnh thành, 7 danh mục, ${createdTours.length} tour, ${ordersSeed.length} đơn hàng, 2 tài khoản admin (admin@gmail.com / 123456).`
+    `[Seed project-1] Đã nạp: ${cities.length} tỉnh thành, 7 danh mục, ${createdTours.length} tour, ${ordersSeed.length} đơn hàng, 2 tài khoản admin (admin@gmail.com / Admin@123).`
   );
 }
 
